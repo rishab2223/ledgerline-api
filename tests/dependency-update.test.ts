@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
@@ -12,6 +13,11 @@ describe("dependency security updates", () => {
 
   it("pins body-parser to the CVE-fixed 2.4.0", () => {
     expect(require("body-parser/package.json").version).toBe("2.4.0");
+  });
+
+  it("bumps cross-spawn to the CVE-fixed 7.1.0", () => {
+    const lockfile = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+    expect(lockfile.packages["node_modules/cross-spawn"].version).toBe("7.1.0");
   });
 
   it("keeps JSON body parsing and zod validation working after the upgrades", async () => {
